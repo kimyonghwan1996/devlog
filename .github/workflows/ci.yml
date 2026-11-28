@@ -9,21 +9,31 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-latest
-            python: "3.9"
-          - os: ubuntu-latest
-            python: "3.12"
-          - os: macos-latest
-            python: "3.12"
-          - os: windows-latest
-            python: "3.12"
+        os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python }}
+          python-version: "3.12"
+      - name: Install test dependencies
+        run: pip install pytest
+      - name: Run tests
+        run: python -m pytest -q
+      - name: Privacy scan
+        run: python scripts/privacy_scan.py
+
+  # Python 3.9 is the oldest version the script supports. Current runner images no longer
+  # offer it through setup-python, so this job runs in the official 3.9 container instead.
+  test-python-3-9:
+    runs-on: ubuntu-latest
+    container: python:3.9-slim
+    steps:
+      - name: Install git
+        run: apt-get update && apt-get install -y --no-install-recommends git
+      - uses: actions/checkout@v4
+      - name: Trust the checkout
+        run: git config --global --add safe.directory '*'
       - name: Install test dependencies
         run: pip install pytest
       - name: Run tests
