@@ -42,8 +42,9 @@ description: AI와 나눈 대화를 학습노트나 경력 기술 글로 정리�
 | "포스팅해 줘", "글로 써 줘", "이 대화 블로그 글로" | `references/write.md` |
 | "묶어서 올려 줘", "쌓인 기록 올려 줘", 또는 자동 실행 | `references/digest.md` |
 | "설정 바꿔 줘", "devlog 설정" | `references/setup.md`(재설정) |
+| "틀 다시 파악해 줘", "기존 글처럼 써 줘" | `references/learn-style.md` |
 
-어떤 분기든 저장하거나 게시하기 전에 `references/redact.md`를 따르고, 게시는 `publisher.type`에 맞는 `references/publish-<type>.md`(github, notion, paste), 예약 등록과 해제는 `references/schedule.md`를 따른다.
+글은 사용자의 기존 글에서 파악해 둔 틀(`style.md`)이 있으면 그 모양으로 쓴다(`references/write.md`). 어떤 분기든 저장하거나 게시하기 전에 `references/redact.md`를 따르고, 게시는 `publisher.type`에 맞는 `references/publish-<type>.md`(github, notion, paste), 예약 등록과 해제는 `references/schedule.md`를 따른다.
 
 ## 5. 자동 실행
 

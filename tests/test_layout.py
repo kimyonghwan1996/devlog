@@ -15,7 +15,7 @@ def test_skill_frontmatter():
     text = (ROOT / "skills/devlog/SKILL.md").read_text(encoding="utf-8")
     assert text.startswith("---\nname: devlog\ndescription: ")
 
-REFS = ["setup", "note", "write", "digest", "redact", "publish-github", "publish-notion", "publish-paste", "schedule"]
+REFS = ["setup", "note", "write", "digest", "redact", "publish-github", "publish-notion", "publish-paste", "schedule", "learn-style"]
 
 def test_all_references_exist_and_are_linked():
     skill = (ROOT / "skills/devlog/SKILL.md").read_text(encoding="utf-8")
