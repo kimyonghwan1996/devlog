@@ -115,6 +115,7 @@ def _check_confidentiality(cfg: dict, errors: List[dict]) -> None:
     _check(cfg, "confidentiality.mode", _enum("restricted", "none"), errors)
     _check(cfg, "confidentiality.banned_terms", _is_str_list, errors, required=False)
     _check(cfg, "confidentiality.allow", _is_str_list, errors, required=False)
+    _check(cfg, "confidentiality.whole_word_terms", _is_str_list, errors, required=False)
     _check(cfg, "confidentiality.replacements", _is_str_dict, errors, required=False)
     _check(cfg, "confidentiality.default_rules", lambda v: isinstance(v, bool), errors)
 
@@ -160,7 +161,10 @@ IP_RE = re.compile(
     r"|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}"
     r"|192\.168\.\d{1,3}\.\d{1,3})(?!\d)")
 # the domain must end in an alphabetic TLD, so version pins such as react@18.2.0 are not emails
-EMAIL_RE = re.compile(r"([A-Za-z0-9._%+-]+)@((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})(?![A-Za-z0-9_-])")
+# the local part starts at a boundary and is capped at 64 characters (the RFC limit), so a very
+# long run of letters and digits cannot make the search quadratic
+EMAIL_RE = re.compile(r"(?<![A-Za-z0-9._%+-])([A-Za-z0-9._%+-]{1,64})"
+                      r"@((?:[A-Za-z0-9-]{1,63}\.){1,10}[A-Za-z]{2,24})(?![A-Za-z0-9_-])")
 PHONE_RE = re.compile(r"(?<![\d+])(?:\+82[ -]?1[016789]|01[016789])[ -]?\d{3,4}[ -]?\d{4}(?!\d)")
 EXAMPLE_DOMAINS = ("example.com", "example.org", "example.net")
 _ASCII_CHUNK_RE = re.compile(r"[A-Za-z0-9]+")
@@ -183,11 +187,17 @@ def normalize(s: str, strip_tags: bool = True) -> str:
     return "".join(ch for ch in _prepare(s).casefold() if ch.isalnum())
 
 
-def _short_ascii_matcher(term: str):
-    """Whole-word regex for a short pure-ASCII term (so "SK" does not hit "task"), or None."""
+def _word_matcher(term: str, whole_word: bool = False):
+    """Whole-word regex for a pure-ASCII term, or None when the term is matched as a substring.
+
+    Short terms always match as whole words (so "SK" does not hit "task"). A longer term does
+    so only when the user listed it in confidentiality.whole_word_terms (so "LINE" does not
+    hit "pipeline"). Terms with non-ASCII letters are always matched as substrings."""
     prepared = _prepare(term)
     chunks = _ASCII_CHUNK_RE.findall(prepared)
-    if not prepared.isascii() or not chunks or sum(len(c) for c in chunks) > SHORT_TERM_MAX:
+    if not prepared.isascii() or not chunks:
+        return None
+    if not whole_word and sum(len(c) for c in chunks) > SHORT_TERM_MAX:
         return None
     return re.compile(_NB + r"[\W_]*".join(re.escape(c) for c in chunks) + r"(?![A-Za-z0-9])",
                       re.IGNORECASE)
@@ -226,13 +236,15 @@ def scan_text(text: str, cfg: dict) -> List[dict]:
     terms = conf.get("banned_terms") or [] if conf.get("mode") != "none" else []
     default_rules = conf.get("default_rules") is True
     allow = set(conf.get("allow") or [])  # applies to rule hits only, never to banned terms
+    whole = conf.get("whole_word_terms")
+    whole_words = set(whole) if isinstance(whole, list) else set()
     lines = text.splitlines()
     banned: List[List[str]] = [[] for _ in lines]
     reduced: Optional[List[Tuple[str, List[int]]]] = None
     for term in terms:
         if not isinstance(term, str):
             continue
-        rx = _short_ascii_matcher(term)
+        rx = _word_matcher(term, term in whole_words)
         if rx is not None:
             found = {i for i, line in enumerate(lines) if rx.search(_prepare(line))}
             # a short term split by a line break is reported on the line where it starts

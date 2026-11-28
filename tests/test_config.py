@@ -141,3 +141,13 @@ def test_optional_key_with_wrong_type_is_invalid():
         cfg = copy.deepcopy(GOOD)
         cfg["confidentiality"][key] = bad
         assert check_config(cfg) == [{"key": "confidentiality." + key, "reason": "invalid"}], key
+
+
+def test_whole_word_terms_is_optional_list_of_strings():
+    cfg = copy.deepcopy(GOOD)
+    cfg["confidentiality"]["whole_word_terms"] = ["LINE"]
+    assert check_config(cfg) == []
+    cfg["confidentiality"]["whole_word_terms"] = "LINE"
+    assert [e["key"] for e in check_config(cfg)] == ["confidentiality.whole_word_terms"]
+    del cfg["confidentiality"]["whole_word_terms"]
+    assert check_config(cfg) == []

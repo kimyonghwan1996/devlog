@@ -311,3 +311,68 @@ def test_term_inside_angle_brackets_still_hits():
     cfg = make(banned_terms=["AcmeCorp", "가나은행"], default_rules=False)
     for text in ("Map<AcmeCorpClient> m", "<가나은행>", "<span>Acme Corp</span>"):
         assert kinds(text, cfg) == [(1, "banned")], text
+
+
+# --- whole-word terms and long lines ---
+
+def _cfg_with(terms, whole=None, **extra):
+    conf = {"mode": "restricted", "banned_terms": terms, "default_rules": True, "allow": []}
+    if whole is not None:
+        conf["whole_word_terms"] = whole
+    conf.update(extra)
+    return {"confidentiality": conf}
+
+
+def test_long_ascii_term_matches_inside_words_by_default():
+    assert kinds("data pipeline 구축", _cfg_with(["LINE"])) == [(1, "banned")]
+
+
+def test_whole_word_term_does_not_match_inside_words():
+    cfg = _cfg_with(["LINE", "Meta"], whole=["LINE", "Meta"])
+    assert kinds("data pipeline 구축, metadata 정리", cfg) == []
+
+
+def test_whole_word_term_still_matches_as_a_word():
+    cfg = _cfg_with(["LINE"], whole=["LINE"])
+    for text in ("LINE 메신저 연동", "line에서 받은 요청", "our-line-bot", "(Line)", "LINE"):
+        assert kinds(text, cfg) == [(1, "banned")], text
+
+
+def test_whole_word_multi_chunk_term_allows_separators():
+    cfg = _cfg_with(["Acme Corp"], whole=["Acme Corp"])
+    assert kinds("acme-corp 배치", cfg) == [(1, "banned")]
+    assert kinds("acme_corp", cfg) == [(1, "banned")]
+    assert kinds("macmecorporate", cfg) == []
+
+
+def test_whole_word_applies_only_to_listed_terms():
+    cfg = _cfg_with(["LINE", "AcmeCorp"], whole=["LINE"])
+    assert kinds("pipeline", cfg) == []
+    assert kinds("AcmeCorpClient", cfg) == [(1, "banned")]
+
+
+def test_whole_word_is_ignored_for_non_ascii_terms():
+    cfg = _cfg_with(["가나은행"], whole=["가나은행"])
+    assert kinds("가나 은행에서", cfg) == [(1, "banned")]
+
+
+def test_whole_word_term_split_by_line_break():
+    cfg = _cfg_with(["Acme Corp"], whole=["Acme Corp"])
+    assert kinds("Acme\nCorp", cfg) == [(1, "banned")]
+
+
+def test_very_long_line_scans_quickly():
+    import time
+    line = "a1" * 500_000
+    start = time.perf_counter()
+    assert kinds(line + "\n" + line + "@" + "\n", _cfg_with([])) == []
+    assert time.perf_counter() - start < 5
+
+
+def test_email_after_long_run_still_found():
+    assert kinds("x" * 30 + " hong@gana-bank.co.kr", _cfg_with([])) == [(1, "email")]
+
+
+def test_email_with_local_part_at_the_limit():
+    local = "a" * 64
+    assert kinds(local + "@gana-bank.co.kr", _cfg_with([])) == [(1, "email")]

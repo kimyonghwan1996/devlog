@@ -25,6 +25,7 @@
     "mode": "restricted",
     "banned_terms": ["가나은행", "ABC시스템"],
     "allow": [],
+    "whole_word_terms": [],
     "replacements": {"가나은행": "금융권 고객사"},
     "default_rules": true
   },
