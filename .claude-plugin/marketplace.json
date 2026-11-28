@@ -1,0 +1,19 @@
+{
+  "name": "devlog",
+  "owner": {
+    "name": "kimyonghwan1996"
+  },
+  "plugins": [
+    {
+      "name": "devlog",
+      "source": "./",
+      "author": {
+        "name": "devlog contributors"
+      },
+      "description": "AI 대화를 학습노트·경력 기술 글로 정리해 GitHub 블로그나 노션에 올린다"
+    }
+  ],
+  "metadata": {
+    "description": "AI 대화를 블로그 글로 정리하는 devlog 스킬"
+  }
+}

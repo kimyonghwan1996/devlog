@@ -1,0 +1,4 @@
+.superpowers/
+.privacy-terms.local
+__pycache__/
+.pytest_cache/

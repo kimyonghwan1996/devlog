@@ -1,0 +1,39 @@
+{
+  "owner": {"job": "백엔드 개발자"},
+  "publisher": {
+    "type": "github",
+    "github": {
+      "repo": "honggildong/honggildong.github.io",
+      "path": "~/blog/honggildong.github.io",
+      "posts_dir": "_posts",
+      "format": {
+        "front_matter": ["title", "date", "categories", "tags"],
+        "filename": "YYYY-MM-DD-slug.md"
+      }
+    },
+    "notion": {"parent": "<페이지 또는 데이터베이스 주소>"}
+  },
+  "writing": {
+    "default_type": "study",
+    "reader": "동료 개발자",
+    "tone": "~다",
+    "length": "medium",
+    "include_code": true,
+    "taxonomy": "카테고리는 학습·경력 중 하나, 태그는 소문자 영어"
+  },
+  "confidentiality": {
+    "mode": "restricted",
+    "banned_terms": ["가나은행", "ABC시스템"],
+    "allow": [],
+    "replacements": {"가나은행": "금융권 고객사"},
+    "default_rules": true
+  },
+  "publish": {"mode": "draft"},
+  "schedule": {
+    "cadence": "weekly",
+    "day": "fri",
+    "day_of_month": 1,
+    "time": "18:00",
+    "runner": "claude"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "devlog",
+  "description": "AI 대화를 학습노트·경력 기술 글로 정리해 GitHub 블로그나 노션에 올린다",
+  "version": "0.1.0",
+  "license": "MIT",
+  "author": {
+    "name": "devlog contributors"
+  }
+}

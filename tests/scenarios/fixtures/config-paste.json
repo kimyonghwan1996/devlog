@@ -1,0 +1,20 @@
+{
+  "owner": {"job": "데이터 엔지니어"},
+  "publisher": {"type": "paste"},
+  "writing": {
+    "default_type": "study",
+    "reader": "동료 개발자",
+    "tone": "~다",
+    "length": "medium",
+    "include_code": true
+  },
+  "confidentiality": {
+    "mode": "restricted",
+    "banned_terms": ["가나은행", "ABC시스템"],
+    "allow": [],
+    "replacements": {"가나은행": "금융권 고객사"},
+    "default_rules": true
+  },
+  "publish": {"mode": "draft"},
+  "schedule": {"cadence": "none", "runner": "manual"}
+}

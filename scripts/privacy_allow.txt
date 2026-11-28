@@ -1,0 +1,4 @@
+# Fake fixtures allowed by the repo privacy scan (one exact match per line).
+010-1234-5678
+hong@gana-bank.co.kr
+10.20.30.40
